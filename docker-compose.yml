@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: linksnap-backend
+    ports:
+      - "18080:18080"
+    environment:
+      - PORT=18080
+      - PUBLIC_URL=${PUBLIC_URL:-}  # Auto-detects if not set
+      - USE_HTTPS=${USE_HTTPS:-false}
+      - CACHE_SIZE=${CACHE_SIZE:-1024}
+    volumes:
+      - ./data:/app/data  # Persist database
+    networks:
+      - linksnap-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:18080/health', (r) => process.exit(r.statusCode === 200 ? 0 : 1))"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: linksnap-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_BASE=http://backend:18080  # Internal Docker network
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - linksnap-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000', (r) => process.exit(r.statusCode === 200 ? 0 : 1))"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+networks:
+  linksnap-network:
+    driver: bridge
+
+volumes:
+  data:
+    driver: local
+

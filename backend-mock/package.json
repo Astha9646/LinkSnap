@@ -1,0 +1,17 @@
+{
+  "name": "url-shortener-mock-backend",
+  "version": "1.0.0",
+  "description": "Mock backend for testing the frontend before C++ backend is built",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server-enhanced.js",
+    "dev": "node server-enhanced.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "sqlite3": "^5.1.7"
+  }
+}
+
